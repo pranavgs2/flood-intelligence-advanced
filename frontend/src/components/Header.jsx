@@ -1,5 +1,5 @@
 import React from 'react';
-import { Waves, LayoutDashboard, Activity, Map, Truck, FileText, Settings, Bell, Shield } from 'lucide-react';
+import { Waves, LayoutDashboard, Activity, Map, Truck, FileText, Settings, Bell, Shield, Cpu } from 'lucide-react';
 
 export default function Header({ activeTab, setActiveTab }) {
   const tabs = [
@@ -7,6 +7,7 @@ export default function Header({ activeTab, setActiveTab }) {
     { id: 'live-data', label: 'Live Data', icon: Activity },
     { id: 'zones', label: 'Zones', icon: Map },
     { id: 'allocation', label: 'Resource Allocation', icon: Truck },
+    { id: 'ml-model', label: 'ML Model', icon: Cpu },
     { id: 'reports', label: 'Reports', icon: FileText },
   ];
 

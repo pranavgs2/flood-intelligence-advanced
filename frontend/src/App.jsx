@@ -5,6 +5,7 @@ import ZoneSidebar from './components/ZoneSidebar';
 import GisMapPanel from './components/GisMapPanel';
 import RightDetailPanel from './components/RightDetailPanel';
 import BottomDashboard from './components/BottomDashboard';
+import ModelPerformancePanel from './components/ModelPerformancePanel';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -428,56 +429,15 @@ export default function App() {
             </p>
           </div>
 
-          {/* ML Model Performance -- real, measured test-set metrics (not simulated) */}
-          <div className="mt-6 bg-[#111A2E] border border-slate-700 rounded-xl p-5">
-            <h3 className="font-bold mb-1">ML Flood Prediction Model Performance</h3>
-            <p className="text-slate-500 text-xs mb-4">
-              Measured on a held-out 3,000-row test split (docs/evaluation/model_evaluation_metrics.csv) --
-              not a live simulation figure.
-            </p>
-
-            {modelInfo ? (
-              <>
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="text-4xl font-black text-emerald-400">
-                    {modelInfo.accuracy_pct}%
-                  </span>
-                  <div className="text-sm text-slate-400">
-                    <div><span className="text-white font-semibold">{modelInfo.model}</span> accuracy (active model)</div>
-                    <div>F1: {modelInfo.f1_score} &nbsp;•&nbsp; ROC-AUC: {modelInfo.roc_auc}</div>
-                  </div>
-                </div>
-
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-slate-400 text-xs uppercase border-b border-slate-700">
-                      <th className="text-left py-1.5">Model</th>
-                      <th className="text-right py-1.5">Accuracy</th>
-                      <th className="text-right py-1.5">F1 Score</th>
-                      <th className="text-right py-1.5">ROC-AUC</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Object.entries(modelInfo.all_models_compared || {}).map(([name, m]) => (
-                      <tr key={name} className="border-b border-slate-800/60">
-                        <td className="py-1.5 font-medium text-white">
-                          {name}{name === modelInfo.model && <span className="ml-2 text-[10px] text-emerald-400">ACTIVE</span>}
-                        </td>
-                        <td className="text-right py-1.5 text-emerald-400 font-semibold">
-                          {(m.accuracy * 100).toFixed(2)}%
-                        </td>
-                        <td className="text-right py-1.5 text-slate-300">{m.f1_score.toFixed(4)}</td>
-                        <td className="text-right py-1.5 text-slate-300">{m.roc_auc.toFixed(4)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </>
-            ) : (
-              <p className="text-slate-500 text-sm">Loading model metrics...</p>
-            )}
-          </div>
+          <p className="text-slate-500 text-xs mt-4">
+            Looking for ML model accuracy and live predictions? See the dedicated <span className="text-fuchsia-400 font-semibold">ML Model</span> tab above.
+          </p>
         </div>
+      )}
+
+      {/* ML Model Performance -- dedicated tab: real measured metrics + live predictions */}
+      {activeTab === 'ml-model' && (
+        <ModelPerformancePanel modelInfo={modelInfo} simData={simData} />
       )}
 
       {/* Settings */}
