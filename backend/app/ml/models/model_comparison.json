@@ -1,0 +1,27 @@
+{
+    "CatBoost": {
+        "accuracy": 0.964333,
+        "f1_score": 0.963815,
+        "roc_auc": 0.993626
+    },
+    "XGBoost": {
+        "accuracy": 0.963333,
+        "f1_score": 0.963087,
+        "roc_auc": 0.993746
+    },
+    "LightGBM": {
+        "accuracy": 0.961667,
+        "f1_score": 0.961396,
+        "roc_auc": 0.994003
+    },
+    "Extra Trees": {
+        "accuracy": 0.966333,
+        "f1_score": 0.965867,
+        "roc_auc": 0.993111
+    },
+    "Random Forest": {
+        "accuracy": 0.960667,
+        "f1_score": 0.960376,
+        "roc_auc": 0.992756
+    }
+}

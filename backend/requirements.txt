@@ -1,0 +1,21 @@
+fastapi>=0.100.0
+uvicorn>=0.22.0
+pydantic>=2.0.0
+networkx>=3.0
+pandas>=2.0.0
+numpy>=1.24.0
+# NOTE: pulp 3.x/4.x shipped a fully rewritten (Rust-backed) API that is
+# incompatible with the classic LpVariable(lowBound=..., cat=...) calls used
+# in app/optimization/solver.py. Pin to the 2.x line.
+pulp>=2.7.0,<3.0
+scipy>=1.10.0
+streamlit>=1.25.0
+folium>=0.14.0
+streamlit-folium>=0.13.0
+rich>=13.0.0
+requests>=2.31.0
+
+# --- Machine Learning (flood prediction model) ---
+scikit-learn>=1.3.0
+catboost>=1.2
+joblib>=1.3.0
