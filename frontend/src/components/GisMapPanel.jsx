@@ -241,13 +241,19 @@ const defaultRoutes = transitRoutes || [];
 
           {/* Render Transport Vectors & Badge Markers */}
           {defaultRoutes.map((r) => {
-            const midLat = (r.from_coords[0] + r.to_coords[0]) / 2;
-            const midLon = (r.from_coords[1] + r.to_coords[1]) / 2;
+            // Real backend transit routes carry `polyline` (an array of [lat, lon]
+            // points), not from_coords/to_coords — derive the endpoints from it,
+            // with a safe fallback so a route with no polyline doesn't crash the map.
+            const hasPolyline = Array.isArray(r.polyline) && r.polyline.length > 0;
+            const fromPoint = r.from_coords || (hasPolyline ? r.polyline[0] : [10.0, 76.5]);
+            const toPoint = r.to_coords || (hasPolyline ? r.polyline[r.polyline.length - 1] : [10.0, 76.5]);
+            const midLat = (fromPoint[0] + toPoint[0]) / 2;
+            const midLon = (fromPoint[1] + toPoint[1]) / 2;
             return (
               <React.Fragment key={r.id}>
                 {/* Curved / Dashed Route Polyline */}
                 <Polyline
-  positions={r.polyline || [r.from_coords, r.to_coords]}
+  positions={hasPolyline ? r.polyline : [fromPoint, toPoint]}
                   pathOptions={{
                     color: '#60A5FA',
                     weight: 3,
@@ -258,7 +264,7 @@ const defaultRoutes = transitRoutes || [];
                 {/* Midpoint Transit Status Label Badge */}
              <Marker
   position={
-    r.polyline
+    hasPolyline
       ? r.polyline[Math.floor(r.polyline.length / 2)]
       : [midLat + 0.15, midLon - 0.10]
   }

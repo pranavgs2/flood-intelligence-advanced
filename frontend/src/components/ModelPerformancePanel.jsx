@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell, LabelList } from 'recharts';
-import { Cpu, Target, Activity, Gauge, FlaskConical, Loader2 } from 'lucide-react';
+import {
+  BarChart, Bar, LineChart, Line, PieChart, Pie, XAxis, YAxis, Tooltip, Legend,
+  ResponsiveContainer, CartesianGrid, Cell, LabelList,
+} from 'recharts';
+import { Cpu, Target, Activity, Gauge, FlaskConical, Loader2, TrendingUp } from 'lucide-react';
 
 const SEVERITY_COLOR = {
   Critical: '#FF2E93',
@@ -30,6 +33,7 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
   const [form, setForm] = useState(DEFAULT_PREDICT_FORM);
   const [livePrediction, setLivePrediction] = useState(null);
   const [predicting, setPredicting] = useState(false);
+  const [history, setHistory] = useState([]);
 
   const zones = Object.values(simData?.zones || {});
   const chartData = zones
@@ -43,6 +47,8 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
 
   const comparisonRows = Object.entries(modelInfo?.all_models_compared || {});
 
+  const [lastChanged, setLastChanged] = useState(null);
+
   async function runLivePredict() {
     setPredicting(true);
     try {
@@ -53,6 +59,20 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
       });
       const data = await res.json();
       setLivePrediction(data);
+      if (data.available !== false) {
+        setHistory((h) => {
+          const next = [
+            ...h,
+            {
+              n: h.length + 1,
+              flood: data.flood_probability,
+              noFlood: data.no_flood_probability,
+              changed: lastChanged ? `${lastChanged.key.replace(/_/g, ' ')} → ${lastChanged.value}` : 'initial',
+            },
+          ];
+          return next.slice(-20); // keep the most recent 20 runs
+        });
+      }
     } catch (err) {
       setLivePrediction({ available: false, error: String(err) });
     } finally {
@@ -61,7 +81,13 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
   }
 
   function updateField(name, value) {
-    setForm((f) => ({ ...f, [name]: name === 'Soil_Type' || name === 'Land_Cover' ? value : Number(value) }));
+    const parsed = name === 'Soil_Type' || name === 'Land_Cover' ? value : Number(value);
+    setForm((f) => ({ ...f, [name]: parsed }));
+    setLastChanged({ key: name, value: parsed });
+  }
+
+  function resetHistory() {
+    setHistory([]);
   }
 
   return (
@@ -143,18 +169,6 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
         </table>
       </div>
 
-      {/* === Confusion matrix & ROC-AUC chart images (real evaluation artifacts) === */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-[#111A2E] border border-slate-700 rounded-xl p-4">
-          <h3 className="font-bold mb-2 text-sm">CatBoost Confusion Matrix (test set)</h3>
-          <img src="/evaluation/catboost_confusion_matrix.png" alt="CatBoost confusion matrix" className="w-full rounded-lg border border-slate-800" />
-        </div>
-        <div className="bg-[#111A2E] border border-slate-700 rounded-xl p-4">
-          <h3 className="font-bold mb-2 text-sm">ROC-AUC Comparison (all 5 models)</h3>
-          <img src="/evaluation/ROC_AUC_Comparison.png" alt="ROC AUC comparison" className="w-full rounded-lg border border-slate-800" />
-        </div>
-      </div>
-
       {/* === LIVE: current simulation's per-zone ML probability === */}
       <div className="bg-[#111A2E] border border-slate-700 rounded-xl p-5">
         <div className="flex items-center justify-between mb-1">
@@ -164,7 +178,7 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
           </span>
         </div>
         <p className="text-slate-500 text-xs mb-4">
-          CatBoost's flood probability (fuchsia) vs. the rule-based score (slate) for every zone, at the currently selected
+          CatBoost's flood probability (coloured by severity: green Low, amber Medium, red Critical) vs. the rule-based score (grey) for every zone, at the currently selected
           time step and scenario. Change the scenario/step on the Dashboard tab and come back — this updates live.
         </p>
         <div className="h-64">
@@ -174,8 +188,11 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
               <XAxis dataKey="name" stroke="#64748b" fontSize={12} />
               <YAxis stroke="#64748b" fontSize={12} domain={[0, 100]} unit="%" />
               <Tooltip
+                cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
                 contentStyle={{ background: '#0D1527', border: '1px solid #334155', borderRadius: 8, fontSize: 12 }}
-                formatter={(value, key) => [`${value}%`, key === 'ml' ? 'ML (CatBoost)' : 'Rule-based']}
+                labelStyle={{ color: '#e2e8f0' }}
+                itemStyle={{ color: '#e2e8f0' }}
+                formatter={(value, name) => [`${value}%`, name]}
               />
               <Bar dataKey="rule" fill="#475569" radius={[4, 4, 0, 0]} name="Rule-based" />
               <Bar dataKey="ml" radius={[4, 4, 0, 0]} name="ML (CatBoost)">
@@ -239,7 +256,7 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
             {livePrediction.available === false ? (
               <p className="text-red-400 text-sm">{livePrediction.error || 'Prediction unavailable.'}</p>
             ) : (
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-6 flex-wrap">
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase">Flood Probability</p>
                   <p className="text-3xl font-black text-fuchsia-400">{livePrediction.flood_probability}%</p>
@@ -252,8 +269,81 @@ export default function ModelPerformancePanel({ modelInfo, simData }) {
                   <p className="text-[10px] text-slate-400 uppercase">Model</p>
                   <p className="text-sm font-semibold text-white">{livePrediction.model} ({livePrediction.model_accuracy_pct}% accuracy)</p>
                 </div>
+                <div className="w-40 h-40">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={[
+                          { name: 'Flood', value: livePrediction.flood_probability },
+                          { name: 'No Flood', value: livePrediction.no_flood_probability },
+                        ]}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={35}
+                        outerRadius={60}
+                        startAngle={90}
+                        endAngle={-270}
+                        isAnimationActive
+                        animationDuration={500}
+                      >
+                        <Cell fill="#d946ef" />
+                        <Cell fill="#10b981" />
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{ background: '#0D1527', border: '1px solid #334155', borderRadius: 8, fontSize: 12 }}
+                        labelStyle={{ color: '#e2e8f0' }}
+                        itemStyle={{ color: '#e2e8f0' }}
+                        formatter={(value, name) => [`${value}%`, name]}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
               </div>
             )}
+          </div>
+        )}
+
+        {/* === Live-updating graph: how the prediction moves as you change inputs === */}
+        {history.length > 0 && (
+          <div className="mt-5 bg-[#0D1527] border border-slate-800 rounded-lg p-4">
+            <div className="flex items-center justify-between mb-1">
+              <h4 className="font-bold text-sm flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-fuchsia-400" />
+                Flood Probability Over Your Changes
+              </h4>
+              <button
+                onClick={resetHistory}
+                className="text-[10px] text-slate-400 hover:text-slate-200 uppercase font-semibold"
+              >
+                Clear
+              </button>
+            </div>
+            <p className="text-slate-500 text-xs mb-3">
+              Each point is one "Run Prediction" click, in order. Hover a point to see which field you changed
+              just before that run, so you can see exactly how the model's output moved.
+            </p>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={history} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <XAxis dataKey="n" stroke="#64748b" fontSize={11} label={{ value: 'run #', position: 'insideBottom', offset: -2, fill: '#64748b', fontSize: 10 }} />
+                  <YAxis stroke="#64748b" fontSize={11} domain={[0, 100]} unit="%" />
+                  <Tooltip
+                    contentStyle={{ background: '#0D1527', border: '1px solid #334155', borderRadius: 8, fontSize: 12 }}
+                    labelStyle={{ color: '#e2e8f0' }}
+                    itemStyle={{ color: '#e2e8f0' }}
+                    formatter={(value, name) => [`${value}%`, name]}
+                    labelFormatter={(n) => {
+                      const row = history.find((h) => h.n === n);
+                      return row ? `Run ${n} — changed: ${row.changed}` : `Run ${n}`;
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <Line type="monotone" dataKey="flood" name="Flood probability" stroke="#d946ef" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="noFlood" name="No-flood probability" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         )}
       </div>

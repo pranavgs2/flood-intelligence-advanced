@@ -14,11 +14,6 @@
         "f1_score": 0.961396,
         "roc_auc": 0.994003
     },
-    "Extra Trees": {
-        "accuracy": 0.966333,
-        "f1_score": 0.965867,
-        "roc_auc": 0.993111
-    },
     "Random Forest": {
         "accuracy": 0.960667,
         "f1_score": 0.960376,

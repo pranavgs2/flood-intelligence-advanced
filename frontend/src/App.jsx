@@ -6,6 +6,7 @@ import GisMapPanel from './components/GisMapPanel';
 import RightDetailPanel from './components/RightDetailPanel';
 import BottomDashboard from './components/BottomDashboard';
 import ModelPerformancePanel from './components/ModelPerformancePanel';
+import ReportsPanel from './components/ReportsPanel';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -364,75 +365,7 @@ export default function App() {
 
       {/* Reports */}
       {activeTab === 'reports' && (
-        <div className="flex-1 overflow-auto p-6">
-          <h2 className="text-2xl font-bold mb-2">
-            Flood Intelligence Reports
-          </h2>
-
-          <p className="text-slate-400 mb-6">
-            Current simulation summary and operational status.
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-[#111A2E] border border-slate-700 rounded-xl p-5">
-              <p className="text-slate-400 text-sm">
-                Total Zones
-              </p>
-              <p className="text-3xl font-bold">
-                {simData?.overall_stats?.total_zones ?? 0}
-              </p>
-            </div>
-
-            <div className="bg-[#111A2E] border border-slate-700 rounded-xl p-5">
-              <p className="text-slate-400 text-sm">
-                Critical Zones
-              </p>
-              <p className="text-3xl font-bold text-red-400">
-                {simData?.overall_stats?.critical_zones ?? 0}
-              </p>
-            </div>
-
-            <div className="bg-[#111A2E] border border-slate-700 rounded-xl p-5">
-              <p className="text-slate-400 text-sm">
-                Active Dispatches
-              </p>
-              <p className="text-3xl font-bold">
-                {simData?.overall_stats?.active_dispatches ?? 0}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 bg-[#111A2E] border border-slate-700 rounded-xl p-5">
-            <h3 className="font-bold mb-4">
-              Simulation Information
-            </h3>
-
-            <p className="text-slate-400">
-              Scenario:
-              <span className="text-white ml-2">
-                {simData?.scenario || 'Cloudburst'}
-              </span>
-            </p>
-
-            <p className="text-slate-400 mt-2">
-              Current Time Step:
-              <span className="text-white ml-2">
-                T+{timeStep * 15} minutes
-              </span>
-            </p>
-
-            <p className="text-slate-400 mt-2">
-              State Risk:
-              <span className="text-orange-400 ml-2">
-                {simData?.overall_stats?.state_risk_level || 'N/A'}
-              </span>
-            </p>
-          </div>
-
-          <p className="text-slate-500 text-xs mt-4">
-            Looking for ML model accuracy and live predictions? See the dedicated <span className="text-fuchsia-400 font-semibold">ML Model</span> tab above.
-          </p>
-        </div>
+        <ReportsPanel simData={simData} timeStep={timeStep} modelInfo={modelInfo} />
       )}
 
       {/* ML Model Performance -- dedicated tab: real measured metrics + live predictions */}

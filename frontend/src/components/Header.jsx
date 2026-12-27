@@ -76,7 +76,7 @@ export default function Header({ activeTab, setActiveTab }) {
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping inline-block"></span>
           <span className="font-semibold text-emerald-400">System Active</span>
           <span className="text-slate-500">|</span>
-          <span className="text-slate-400">08 Sep 2026, 17:25</span>
+          <span className="text-slate-400">{new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "")}</span>
         </div>
 
         {/* Motto Badge */}
